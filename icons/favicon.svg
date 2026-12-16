@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14271e"/>
+      <stop offset="1" stop-color="#060d09"/>
+    </linearGradient>
+    <linearGradient id="pick" x1="0.18" y1="0" x2="0.82" y2="1">
+      <stop offset="0" stop-color="#9af5c1"/>
+      <stop offset="0.42" stop-color="#45d98a"/>
+      <stop offset="1" stop-color="#1c9357"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M32 8 C45 8 56 17 56 31 C56 41 46 51 32 59 C18 51 8 41 8 31 C8 17 19 8 32 8 Z" fill="url(#pick)"/>
+  <g stroke="#073f27" stroke-opacity="0.3" stroke-width="0.7">
+    <path d="M21 9V58"/><path d="M28 9V58"/><path d="M36 9V58"/><path d="M43 9V58"/>
+  </g>
+  <text x="32" y="37" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="15" letter-spacing="-1" fill="#07251a">GTP</text>
+</svg>
