@@ -1,0 +1,35 @@
+{
+  "name": "GTP Studio - 吉他谱编辑与播放",
+  "short_name": "GTP Studio",
+  "description": "在安卓手机或平板浏览器中打开、播放、修改并导出 Guitar Pro 乐谱，支持 Guitar Pro 3–8、MusicXML、Capella 与 alphaTex。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0c1310",
+  "background_color": "#0c1310",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "categories": ["music", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

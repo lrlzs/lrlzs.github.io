@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1310" />
+    <meta
+      name="description"
+      content="GTP Studio：在安卓手机或平板浏览器中打开、播放、修改并导出 Guitar Pro 乐谱。支持 Guitar Pro 3–8、MusicXML、Capella 与 alphaTex。"
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>GTP Studio · 吉他谱编辑与播放</title>
+    <script type="module" crossorigin src="./assets/index-Cz5zZMdu.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/alphaTab.core-D0V7Dach.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BY7gsjkd.css">
+  </head>
+  <body data-view="score">
+    <div id="app">
+      <header class="app-header">
+        <a class="brand" id="brandHome" href="./" aria-label="GTP Studio 首页">
+          <img class="brand-logo" src="./icons/icon.svg" width="38" height="38" alt="" />
+          <span class="brand-copy">
+            <span class="brand-name">GTP Studio</span>
+            <span class="brand-tag">吉他谱编辑与播放</span>
+          </span>
+        </a>
+
+        <div class="file-chip" id="fileChip" title="当前打开的谱子">
+          <span class="icon" data-icon="file"></span>
+          <span class="file-chip-name" id="fileName">还没有打开谱子</span>
+          <span class="dirty-dot" id="dirtyDot" aria-label="有尚未导出的修改" hidden></span>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="undoBtn" type="button" aria-label="撤销" title="撤销 (Ctrl+Z)" disabled>
+            <span class="icon" data-icon="undo"></span>
+          </button>
+          <button class="icon-btn" id="redoBtn" type="button" aria-label="重做" title="重做 (Ctrl+Shift+Z)" disabled>
+            <span class="icon" data-icon="redo"></span>
+          </button>
+          <button class="btn primary open-btn" id="openBtn" type="button">
+            <span class="icon" data-icon="folder"></span>
+            <span class="open-label">打开谱子</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="score-pane" id="scoreView" aria-label="乐谱视图">
+          <div class="score-toolbar">
+            <div class="toolbar-group toolbar-track">
+              <span class="eyebrow">当前音轨</span>
+              <select class="select select-dark" id="trackSelect" aria-label="选择显示的音轨" disabled></select>
+            </div>
+            <div class="toolbar-group toolbar-tools">
+              <button class="icon-btn" id="zoomOutBtn" type="button" aria-label="缩小乐谱" title="缩小" disabled>
+                <span class="icon" data-icon="zoomOut"></span>
+              </button>
+              <span class="zoom-label" id="zoomLabel">100%</span>
+              <button class="icon-btn" id="zoomInBtn" type="button" aria-label="放大乐谱" title="放大" disabled>
+                <span class="icon" data-icon="zoomIn"></span>
+              </button>
+              <span class="toolbar-divider" aria-hidden="true"></span>
+              <button class="icon-btn" id="layoutBtn" type="button" aria-label="切换乐谱排版" title="切换翻页 / 紧凑排版" disabled>
+                <span class="icon" data-icon="layout"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="score-scroll" id="scoreScroll">
+            <div id="alphaTab" aria-label="渲染后的乐谱"></div>
+
+            <section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+              <div class="welcome-card">
+                <div class="welcome-kicker"><span class="status-dot"></span> ANDROID · PWA · 可离线使用</div>
+                <h1 id="welcomeTitle">
+                  把吉他谱带进手机，<br />
+                  <em>随手改，马上听。</em>
+                </h1>
+                <p class="welcome-lead">
+                  在手机或平板浏览器中打开 Guitar Pro 等软件导出的谱子，逐音修改指法、调整速度与音轨信息，再导出为新的
+                  <code>.gp</code> 文件。不用安装笨重的桌面软件。
+                </p>
+
+                <div class="welcome-actions">
+                  <button class="btn primary lg" id="welcomeOpenBtn" type="button">
+                    <span class="icon" data-icon="folder"></span>
+                    打开谱子
+                  </button>
+                  <button class="btn ghost lg" id="demoBtn" type="button">
+                    <span class="icon" data-icon="headphones"></span>
+                    先听示例
+                  </button>
+                </div>
+
+                <div class="resume-card" id="resumeCard" hidden>
+                  <div class="resume-copy">
+                    <span class="eyebrow">发现自动保存的工程</span>
+                    <strong id="resumeTitle">未命名乐谱</strong>
+                    <span class="resume-time" id="resumeTime"></span>
+                  </div>
+                  <button class="btn soft sm" id="resumeBtn" type="button">继续编辑</button>
+                </div>
+
+                <div class="format-block">
+                  <span class="eyebrow">可打开的谱子格式</span>
+                  <div class="format-chips" aria-label="支持的格式">
+                    <span class="format-chip">.gp</span>
+                    <span class="format-chip">.gp3</span>
+                    <span class="format-chip">.gp4</span>
+                    <span class="format-chip">.gp5</span>
+                    <span class="format-chip">.gpx</span>
+                    <span class="format-chip">.xml</span>
+                    <span class="format-chip">.musicxml</span>
+                    <span class="format-chip">.mxl</span>
+                    <span class="format-chip">.capx</span>
+                    <span class="format-chip">.gp7 / .gp8</span>
+                    <span class="format-chip">.atex</span>
+                    <span class="format-chip">.json 工程备份</span>
+                  </div>
+                  <p class="welcome-foot">
+                    Guitar Pro 3–8 的谱子可重新导出为 <code>.gp</code>。极旧的 Guitar Pro 1/2
+                    <code>.gtp</code> 与 TablEdit 的 <code>.tef</code> 不在当前引擎的支持范围内，请先用原软件另存为
+                    <code>.gp5</code>、<code>.gp</code> 或 MusicXML。
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <div class="busy-overlay" id="busyOverlay" hidden>
+              <div class="spinner" aria-hidden="true"></div>
+              <span id="busyLabel">正在排版…</span>
+            </div>
+          </div>
+
+          <div class="transport" id="transport" aria-label="播放控制">
+            <div class="seek-row">
+              <span class="time" id="timeNow">0:00</span>
+              <input
+                class="seek"
+                id="seekBar"
+                type="range"
+                min="0"
+                max="1000"
+                step="1"
+                value="0"
+                aria-label="播放进度"
+                disabled
+              />
+              <span class="time" id="timeEnd">0:00</span>
+            </div>
+            <div class="transport-row">
+              <button class="icon-btn" id="stopBtn" type="button" aria-label="停止并回到开头" title="停止" disabled>
+                <span class="icon" data-icon="stop"></span>
+              </button>
+              <button class="play-btn" id="playBtn" type="button" aria-label="播放" title="播放 / 暂停 (Space)" disabled>
+                <span class="icon" id="playIcon" data-icon="play"></span>
+              </button>
+              <button class="toggle-btn" id="loopBtn" type="button" aria-pressed="false" title="循环播放整首曲子">
+                <span class="icon" data-icon="loop"></span>
+                <span>循环</span>
+              </button>
+              <button class="toggle-btn" id="metronomeBtn" type="button" aria-pressed="false" title="打开或关闭节拍器">
+                <span class="icon" data-icon="metronome"></span>
+                <span>节拍器</span>
+              </button>
+              <label class="speed-wrap" title="播放速度">
+                <span class="sr-only">播放速度</span>
+                <select class="select select-dark" id="speedSelect">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                </select>
+              </label>
+            </div>
+            <div class="player-hint" id="playerHint">正在准备音色库，请稍候…</div>
+          </div>
+        </section>
+
+        <aside class="side-pane" id="sidePane" aria-label="编辑与文件面板">
+          <div class="side-tabs" role="tablist" aria-label="面板切换">
+            <button class="side-tab" type="button" role="tab" id="tabBtnNotes" data-tab="notes" aria-controls="tabNotes" aria-selected="true">
+              <span class="icon" data-icon="music"></span>音符
+            </button>
+            <button class="side-tab" type="button" role="tab" id="tabBtnTex" data-tab="tex" aria-controls="tabTex" aria-selected="false">
+              <span class="icon" data-icon="edit"></span>源码
+            </button>
+            <button class="side-tab" type="button" role="tab" id="tabBtnInfo" data-tab="info" aria-controls="tabInfo" aria-selected="false">
+              <span class="icon" data-icon="info"></span>信息
+            </button>
+            <button class="side-tab" type="button" role="tab" id="tabBtnFiles" data-tab="files" aria-controls="tabFiles" aria-selected="false">
+              <span class="icon" data-icon="folder"></span>文件
+            </button>
+          </div>
+
+          <div class="side-body">
+            <section class="tab-panel" id="tabNotes" role="tabpanel" aria-labelledby="tabBtnNotes">
+              <div class="panel-empty" id="notesEmpty">
+                <div class="empty-icon"><span class="icon" data-icon="music"></span></div>
+                <h2>还没有可编辑的乐谱</h2>
+                <p>打开一份 Guitar Pro 谱子后，就可以在这里逐个音符地修改指法。</p>
+              </div>
+
+              <div id="notesEditor" hidden>
+                <div class="editor-section">
+                  <div class="bar-nav">
+                    <button class="icon-btn soft" id="prevBarBtn" type="button" aria-label="上一小节">
+                      <span class="icon" data-icon="chevronLeft"></span>
+                    </button>
+                    <div class="bar-title">
+                      <span class="eyebrow">当前小节</span>
+                      <strong>第 <span id="barNumber">1</span> / <span id="barTotal">1</span> 小节</strong>
+                    </div>
+                    <button class="icon-btn soft" id="nextBarBtn" type="button" aria-label="下一小节">
+                      <span class="icon" data-icon="chevronRight"></span>
+                    </button>
+                  </div>
+
+                  <div class="field-grid">
+                    <label class="field">
+                      <span>音轨</span>
+                      <select class="select" id="trackSelectEditor"></select>
+                    </label>
+                    <label class="field">
+                      <span>谱表</span>
+                      <select class="select" id="staffSelect"></select>
+                    </label>
+                    <label class="field">
+                      <span>声部</span>
+                      <select class="select" id="voiceSelect"></select>
+                    </label>
+                  </div>
+
+                  <div class="strip-label">
+                    <span>选择拍位</span>
+                    <span class="hint-inline">可直接点乐谱里的音符</span>
+                  </div>
+                  <div class="beat-strip" id="beatStrip" role="group" aria-label="拍位选择"></div>
+                </div>
+
+                <div class="notice" id="notesUnsupported" hidden>
+                  <span class="icon" data-icon="info"></span>
+                  <p>
+                    这条音轨是打击乐或非弦乐器谱表，无法用弦号 / 品位方式编辑。请切换到其他音轨，或到
+                    <strong>源码</strong>页用 alphaTex 修改。
+                  </p>
+                </div>
+
+                <div class="beat-card" id="beatCard">
+                  <div class="beat-card-head">
+                    <div>
+                      <span class="eyebrow">正在编辑</span>
+                      <strong id="beatTitle">第 1 拍</strong>
+                    </div>
+                    <span class="duration-badge" id="beatDuration">四分音符</span>
+                  </div>
+
+                  <div class="string-grid" id="stringGrid"></div>
+
+                  <div class="beat-actions">
+                    <button class="btn soft" id="previewBeatBtn" type="button">
+                      <span class="icon" data-icon="play"></span>
+                      试听这一拍
+                    </button>
+                    <button class="btn danger-ghost" id="clearBeatBtn" type="button">
+                      <span class="icon" data-icon="trash"></span>
+                      清空本拍
+                    </button>
+                  </div>
+                  <p class="hint">
+                    0 表示空弦。增删音符不会改变节奏；每一步都能撤销。删除带技巧的音符时，相关连线会一并清理。
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section class="tab-panel" id="tabTex" role="tabpanel" aria-labelledby="tabBtnTex" hidden>
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">高级编辑</span>
+                  <h2>alphaTex 源码</h2>
+                </div>
+                <span class="sync-badge" id="texSync">与乐谱同步</span>
+              </div>
+              <p class="panel-lead">
+                alphaTex 是 alphaTab 的文本记谱语言。可以在这里修改节奏、技巧、反复、调弦等所有内容；应用后会按源码重建乐谱。
+              </p>
+
+              <div class="panel-empty" id="texEmpty">
+                <div class="empty-icon"><span class="icon" data-icon="edit"></span></div>
+                <h2>打开谱子后可编辑源码</h2>
+                <p>当前的乐谱会自动转换成 alphaTex，不需要自己从头编写。</p>
+              </div>
+
+              <div id="texEditorWrap" hidden>
+                <div class="code-toolbar">
+                  <button class="btn soft sm" id="texRefreshBtn" type="button">
+                    <span class="icon" data-icon="refresh"></span>
+                    从乐谱重新生成
+                  </button>
+                  <button class="btn primary sm" id="texApplyBtn" type="button">
+                    <span class="icon" data-icon="check"></span>
+                    应用源码
+                  </button>
+                  <button class="btn ghost sm" id="texDownloadBtn" type="button">
+                    <span class="icon" data-icon="download"></span>
+                    下载 .atex
+                  </button>
+                </div>
+                <textarea
+                  class="code-editor"
+                  id="texEditor"
+                  aria-label="alphaTex 源码"
+                  spellcheck="false"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  wrap="off"
+                ></textarea>
+                <details class="help-box">
+                  <summary>alphaTex 常用写法</summary>
+                  <ul>
+                    <li><code>\title "曲名"</code> · <code>\artist "作者"</code> · <code>\tempo 120</code></li>
+                    <li>音符：<code>0.6.4</code> 表示 6 弦空弦四分音符；<code>3.5.8</code> 表示 5 弦 3 品八分音符。</li>
+                    <li>和弦：<code>(0.6 2.5 2.4).4</code>；小节线：<code>|</code>；反复：<code>\ro "A"</code> / <code>\rc</code>。</li>
+                    <li>技巧示例：<code>{h}</code> 击勾弦、<code>{sl}</code> 滑音、<code>{b (0 2)}</code> 推弦。完整语法见 alphaTex 文档。</li>
+                  </ul>
+                </details>
+                <p class="hint">应用源码会替换当前乐谱，但可用“撤销”回到修改前。建议先导出一次 .gp 备份。</p>
+              </div>
+            </section>
+
+            <section class="tab-panel" id="tabInfo" role="tabpanel" aria-labelledby="tabBtnInfo" hidden>
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">乐谱信息</span>
+                  <h2>标题与速度</h2>
+                </div>
+              </div>
+
+              <div class="panel-empty" id="infoEmpty">
+                <div class="empty-icon"><span class="icon" data-icon="info"></span></div>
+                <h2>打开谱子后可修改信息</h2>
+                <p>曲名、作者、专辑、速度与当前音轨名称会随 .gp 一起导出。</p>
+              </div>
+
+              <div id="infoEditor" hidden>
+                <div class="form-stack">
+                  <label class="field">
+                    <span>曲名</span>
+                    <input class="input" id="metaTitle" type="text" maxlength="200" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>作者 / 艺人</span>
+                    <input class="input" id="metaArtist" type="text" maxlength="200" autocomplete="off" />
+                  </label>
+                  <div class="form-row">
+                    <label class="field">
+                      <span>专辑</span>
+                      <input class="input" id="metaAlbum" type="text" maxlength="200" autocomplete="off" />
+                    </label>
+                    <label class="field small">
+                      <span>起始速度 BPM</span>
+                      <input class="input" id="metaTempo" type="number" min="20" max="400" step="1" inputmode="numeric" />
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span>当前音轨名称</span>
+                    <input class="input" id="metaTrackName" type="text" maxlength="120" autocomplete="off" />
+                  </label>
+                </div>
+                <button class="btn primary block" id="metaApplyBtn" type="button">
+                  <span class="icon" data-icon="check"></span>
+                  保存信息修改
+                </button>
+                <p class="hint">速度修改只影响起始速度；曲中已有的速度变化会保留。修改后请试听确认。</p>
+
+                <dl class="stat-grid" id="infoStats"></dl>
+              </div>
+            </section>
+
+            <section class="tab-panel" id="tabFiles" role="tabpanel" aria-labelledby="tabBtnFiles" hidden>
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">导出与音轨</span>
+                  <h2>文件</h2>
+                </div>
+              </div>
+
+              <div class="summary-card" id="fileSummary">
+                <div class="summary-empty" id="fileSummaryEmpty">
+                  <span class="icon" data-icon="file"></span>
+                  <p>还没有打开谱子。</p>
+                </div>
+                <div id="fileSummaryContent" hidden>
+                  <span class="eyebrow" id="fileFormat">Guitar Pro</span>
+                  <strong id="fileTitle">未命名乐谱</strong>
+                  <span class="summary-meta" id="fileMeta"></span>
+                </div>
+              </div>
+
+              <div class="section-head">
+                <h3>全部音轨</h3>
+                <span class="hint-inline">只切换显示，导出始终包含全部音轨</span>
+              </div>
+              <div class="track-list" id="trackList">
+                <p class="hint">打开谱子后，这里会列出文件中的音轨。</p>
+              </div>
+
+              <div class="section-head">
+                <h3>导出与保存</h3>
+              </div>
+              <div class="export-grid">
+                <button class="btn primary" id="exportGpBtn" type="button" disabled>
+                  <span class="icon" data-icon="download"></span>
+                   Guitar Pro (.gp)
+                </button>
+                <button class="btn soft" id="exportTexBtn" type="button" disabled>
+                  <span class="icon" data-icon="download"></span>
+                  alphaTex (.atex)
+                </button>
+                <button class="btn soft" id="exportMidiBtn" type="button" disabled>
+                  <span class="icon" data-icon="music"></span>
+                  MIDI (.mid)
+                </button>
+                <button class="btn soft" id="exportBackupBtn" type="button" disabled>
+                  <span class="icon" data-icon="save"></span>
+                  工程备份 (.json)
+                </button>
+                <button class="btn ghost" id="printBtn" type="button" disabled>
+                  <span class="icon" data-icon="printer"></span>
+                  打印 / 另存 PDF
+                </button>
+                <button class="btn ghost" id="saveLocalBtn" type="button" disabled>
+                  <span class="icon" data-icon="save"></span>
+                  立即保存到本机
+                </button>
+              </div>
+              <p class="hint">编辑会自动保存到此浏览器的本机数据库；清除浏览器数据或换设备后不会保留，请及时导出 .gp 备份。</p>
+
+              <div class="install-card" id="installCard">
+                <span class="icon install-icon" data-icon="install"></span>
+                <div>
+                  <strong>安装到安卓桌面</strong>
+                  <p>在 Chrome 菜单里选择“安装应用”或“添加到主屏幕”，即可像 App 一样全屏、离线使用。</p>
+                </div>
+                <button class="btn soft sm" id="installBtn" type="button" hidden>立即安装</button>
+              </div>
+
+              <div class="about-card">
+                <strong>GTP Studio</strong>
+                <p>
+                  乐谱渲染、播放与导出由开源项目
+                  <a href="https://www.alphatab.net/" target="_blank" rel="noreferrer noopener">alphaTab</a>
+                  提供（MPL-2.0）。谱面上的 alphaTab 署名请保留。
+                </p>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </main>
+
+      <nav class="mobile-nav" aria-label="主要页面">
+        <button class="mobile-nav-btn" type="button" data-nav="score" aria-current="page">
+          <span class="icon" data-icon="music"></span>
+          <span>乐谱</span>
+        </button>
+        <button class="mobile-nav-btn" type="button" data-nav="edit">
+          <span class="icon" data-icon="edit"></span>
+          <span>编辑</span>
+        </button>
+        <button class="mobile-nav-btn" type="button" data-nav="files">
+          <span class="icon" data-icon="folder"></span>
+          <span>文件</span>
+        </button>
+      </nav>
+    </div>
+
+    <input
+      id="fileInput"
+      type="file"
+      accept=".gp,.gp3,.gp4,.gp5,.gp7,.gp8,.gpx,.gtp,.xml,.musicxml,.mxl,.capx,.cap,.capxml,.tef,.atex,.alphatex,.txt,.json"
+      hidden
+    />
+
+    <dialog class="modal" id="errorDialog" aria-labelledby="errorTitle">
+      <form method="dialog" class="modal-card">
+        <div class="modal-icon"><span class="icon" data-icon="alert"></span></div>
+        <h2 id="errorTitle">操作没有完成</h2>
+        <p id="errorMessage"></p>
+        <pre id="errorDetail" hidden></pre>
+        <button class="btn primary block" type="submit" value="ok">知道了</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  </body>
+</html>
